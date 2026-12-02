@@ -1,0 +1,6 @@
+{
+  "name": "@agrimarket/contracts",
+  "private": true,
+  "scripts": { "compile": "solcjs --bin --abi AgriTradeEscrow.sol -o build" },
+  "devDependencies": { "solc": "0.8.39" }
+}
