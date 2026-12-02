@@ -1,8 +1,10 @@
 from flask import Flask, render_template, redirect, url_for, session, request
 from services.auth import auth
-from services.db import get_db
-from services.orders import orders_bp
+from services.db import close_db, get_db
+from services.ai import ai_bp
+from config import Config
 from werkzeug.middleware.proxy_fix import ProxyFix
+import os
 import uuid
 from datetime import datetime
 
@@ -14,7 +16,12 @@ app = Flask(
     static_url_path="/eric/static"   # ensures static files load correctly
 )
 
-app.secret_key = "supersecretkey"   # change in production
+app.config.from_object(Config)
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "false").lower() == "true",
+)
 
 # tell Flask it is hosted under /eric
 app.config["APPLICATION_ROOT"] = "/eric"
@@ -24,8 +31,18 @@ app.config["PREFERRED_URL_SCHEME"] = "http"
 app.wsgi_app = ProxyFix(app.wsgi_app, x_prefix=1)
 
 # register blueprints
-app.register_blueprint(orders_bp)
 app.register_blueprint(auth)
+app.register_blueprint(ai_bp)
+app.teardown_appcontext(close_db)
+
+
+@app.after_request
+def security_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
+    return response
 
 # -----------------------
 # Landing Page
@@ -47,6 +64,11 @@ def about():
 @app.route("/contact")
 def contact():
     return render_template("contact.html")
+
+
+@app.route("/healthz")
+def healthz():
+    return {"status": "ok", "service": "agrimarket"}
 
 # -----------------------
 # Home/Dashboard Redirect after login
@@ -261,4 +283,4 @@ def orders():
 # Run locally (not used in production with gunicorn)
 # --------------------------------------------------
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG", "false").lower() == "true")
