@@ -46,3 +46,20 @@ python -m py_compile app.py services/*.py
 
 See [docs/GLOBAL_MARKET_ROADMAP.md](docs/GLOBAL_MARKET_ROADMAP.md) for the
 production roadmap and launch gates.
+
+## Africa-first web application
+
+The migration target lives in `apps/web`: a mobile-first Next.js and TypeScript
+application with a wallet connection boundary, verified-lot marketplace, PWA
+manifest, and server-side AI route. It keeps mobile money and account-abstraction
+onboarding alongside wallets so blockchain does not become a barrier for farmers.
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
+The original Flask application remains temporarily available while operational
+routes are migrated. PostgreSQL stays the private system of record; smart
+contracts are reserved for escrow, settlement receipts and evidence hashes.

@@ -7,3 +7,8 @@ __pycache__/
 .pytest_cache/
 coverage.xml
 htmlcov/
+node_modules/
+.next/
+output/
+.playwright-cli/
+*.tsbuildinfo
