@@ -63,3 +63,8 @@ npm run dev
 The original Flask application remains temporarily available while operational
 routes are migrated. PostgreSQL stays the private system of record; smart
 contracts are reserved for escrow, settlement receipts and evidence hashes.
+
+The TypeScript backend now covers authentication, signed wallet linking,
+verified listings, concurrency-safe orders, escrow preparation, blockchain
+event reconciliation, traceability, controlled AI access, health checks and
+administrative audit records. See [docs/BACKEND.md](docs/BACKEND.md).
